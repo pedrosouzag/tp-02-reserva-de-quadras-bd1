@@ -45,11 +45,77 @@ TP02/
 - pgAdmin 4 – interface gráfica para administração do banco e execução dos scripts SQL.
 - SQL – criação das tabelas, restrições de integridade e inserção dos dados (pasta `database/`).
 
-As demais tecnologias (linguagem do sistema) serão documentadas conforme o desenvolvimento do projeto.
+- Python 3 – linguagem do sistema, um menu no terminal (pasta `src/`).
+- psycopg2 – biblioteca que conecta o Python ao PostgreSQL.
 
 ## 5. Execução
 
-As instruções para configuração do ambiente, implantação do banco de dados e execução do sistema serão adicionadas conforme a implementação.
+### 5.1. O que precisa ter instalado
+
+- PostgreSQL, rodando em `localhost` na porta 5432
+- Python 3
+- Git
+
+### 5.2. Baixar o projeto
+
+```powershell
+git clone https://github.com/pedrosouzag/tp-02-reserva-de-quadras-bd1.git
+cd tp-02-reserva-de-quadras-bd1
+```
+
+### 5.3. Criar o banco
+
+O banco precisa se chamar `alocacao_quadras`, e os scripts devem ser executados nesta ordem: primeiro as tabelas, depois os dados.
+
+**Pelo pgAdmin:**
+
+1. Em *Databases*, clique com o botão direito, vá em *Create > Database* e dê o nome `alocacao_quadras`.
+2. Selecione o banco criado e abra o *Query Tool*.
+3. Abra e execute `database/01_criacao_tabelas.sql`.
+4. Abra e execute `database/02_insercao_dados.sql`.
+
+**Ou pelo terminal, com o `psql`:**
+
+```powershell
+psql -h localhost -U postgres -c "CREATE DATABASE alocacao_quadras;"
+psql -h localhost -U postgres -d alocacao_quadras -f database/01_criacao_tabelas.sql
+psql -h localhost -U postgres -d alocacao_quadras -f database/02_insercao_dados.sql
+```
+
+### 5.4. Instalar a dependência do Python
+
+```powershell
+pip install -r requirements.txt
+```
+
+### 5.5. Executar o sistema
+
+```powershell
+python src/main.py
+```
+
+O programa pede a senha do usuário `postgres` e abre o menu. Se o seu PostgreSQL usa outro usuário, porta ou nome de banco, altere os valores no início de `src/conexao.py`.
+
+### 5.6. O que testar
+
+| Opção | Operação | Exemplo com os dados inseridos |
+|---|---|---|
+| 1 | Horários livres de um espaço em uma data | espaço `1`, data `2026-11-24` |
+| 2 | Agendamentos de um aluno | CPF `06973133525` |
+| 3 | Espaços por modalidade | `futsal` |
+| 4 | Histórico de matrículas de um aluno | CPF `06973133525` |
+| 5 | Mudar a situação de um espaço (UPDATE) | espaço `1`, situação `manutencao` |
+| 6 | Remover um agendamento (DELETE) | agendamento `1`, confirmando com `s` |
+
+Exemplo da opção 1:
+
+```text
+Horarios livres:
+  Ginasio Poliesportivo - 24/11/2026 - 10:00 as 11:00
+  Ginasio Poliesportivo - 24/11/2026 - 11:00 as 12:00
+```
+
+Ao remover um agendamento, os blocos de horário dele voltam a ficar livres. Para voltar aos dados iniciais, apague o banco e repita o passo 5.3.
 
 ---
 
